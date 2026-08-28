@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Fichas System</title>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    background:#020504;
+    color:#d9ffe8;
+    font-family:"Courier New",monospace;
+    min-height:100vh;
+}
+
+button,input,select{
+    font-family:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+.hidden{
+    display:none!important;
+}
+
+input,select{
+    width:100%;
+    height:50px;
+    background:#020705;
+    color:#fff;
+    border:1px solid rgba(0,255,120,.2);
+    border-radius:8px;
+    padding:0 14px;
+    outline:none;
+    font-size:16px;
+}
+
+input:focus,select:focus{
+    border-color:#00ff78;
+}
+
+.login-container{
+    width:min(1050px,95%);
+    min-height:600px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    background:#030a07;
+    border:1px solid rgba(0,255,120,.25);
+    border-radius:18px;
+    overflow:hidden;
+}
+
+#loginScreen{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.login-sidebar{
+    padding:45px;
+    border-right:1px solid rgba(0,255,120,.15);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.logo,.login-logo,.sidebar-logo{
+    border:1px solid #00ff78;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#00ff78;
+    font-weight:bold;
+}
+
+.logo{
+    width:55px;
+    height:55px;
+    font-size:27px;
+}
+
+.brand h1{
+    color:#fff;
+    font-size:20px;
+}
+
+.brand span{
+    display:block;
+    color:#00ff78;
+    font-size:9px;
+    margin-top:5px;
+}
+
+.system-info{
+    margin-top:70px;
+}
+
+.system-title{
+    color:#00ff78;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+.system-line{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid rgba(0,255,120,.08);
+    font-size:10px;
+}
+
+.system-line span:first-child{
+    color:#60796b;
+}
+
+.online{
+    color:#00ff78;
+}
+
+.secure{
+    margin-top:35px;
+    padding:18px;
+    border:1px solid rgba(0,255,120,.15);
+    color:#62796c;
+    font-size:10px;
+    line-height:1.7;
+}
+
+.secure strong{
+    color:#00ff78;
+}
+
+.footer{
+    color:#405849;
+    font-size:9px;
+}
+
+.footer span{
+    color:#00ff78;
+}
+
+.login-area{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+.login-card{
+    width:min(420px,100%);
+    padding:35px;
+    background:rgba(0,255,120,.025);
+    border:1px solid rgba(0,255,120,.2);
+    border-radius:14px;
+}
+
+.login-logo{
+    width:65px;
+    height:65px;
+    font-size:30px;
+    margin-bottom:22px;
+}
+
+.login-card h2{
+    color:#fff;
+    font-size:28px;
+}
+
+.subtitle{
+    color:#5d7868;
+    font-size:10px;
+    margin:8px 0 30px;
+}
+
+.field{
+    margin-bottom:17px;
+}
+
+.field label{
+    display:block;
+    color:#87a391;
+    font-size:10px;
+    margin-bottom:8px;
+}
+
+.login-button,
+.primary-button{
+    width:100%;
+    height:50px;
+    border:1px solid #00ff78;
+    background:rgba(0,255,120,.07);
+    color:#00ff78;
+    font-weight:bold;
+}
+
+.login-button:hover,
+.primary-button:hover{
+    background:#00ff78;
+    color:#020504;
+}
+
+.status{
+    min-height:18px;
+    text-align:center;
+    margin-top:12px;
+    font-size:10px;
+}
+
+.success{
+    color:#00ff78;
+}
+
+.error{
+    color:#ff6868;
+}
+
+.layout{
+    min-height:100vh;
+}
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    width:245px;
+    background:#020705;
+    border-right:1px solid rgba(0,255,120,.15);
+    padding:25px 17px;
+}
+
+.sidebar-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding-bottom:22px;
+    border-bottom:1px solid rgba(0,255,120,.1);
+    margin-bottom:20px;
+}
+
+.sidebar-logo{
+    width:40px;
+    height:40px;
+}
+
+.sidebar-brand strong{
+    color:#fff;
+    font-size:12px;
+}
+
+.sidebar-brand small{
+    display:block;
+    color:#00ff78;
+    font-size:8px;
+    margin-top:4px;
+}
+
+.menu-title{
+    color:#405849;
+    font-size:9px;
+    margin:15px 10px 8px;
+}
+
+.menu-button{
+    width:100%;
+    padding:12px;
+    margin-bottom:5px;
+    border:1px solid transparent;
+    background:transparent;
+    color:#6e8879;
+    text-align:left;
+}
+
+.menu-button:hover,
+.menu-button.active{
+    color:#00ff78;
+    background:rgba(0,255,120,.05);
+    border-color:rgba(0,255,120,.14);
+}
+
+.logout{
+    position:absolute;
+    bottom:20px;
+    left:17px;
+    width:calc(100% - 34px);
+    color:#ff6868;
+}
+
+.main{
+    width:calc(100% - 245px);
+    margin-left:245px;
+    padding:32px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid rgba(0,255,120,.12);
+    padding-bottom:22px;
+    margin-bottom:25px;
+}
+
+.topbar h1{
+    color:#fff;
+    font-size:23px;
+}
+
+.topbar p{
+    color:#526c5d;
+    font-size:10px;
+    margin-top:7px;
+}
+
+.user-badge{
+    border:1px solid rgba(0,255,120,.2);
+    border-radius:8px;
+    padding:9px 13px;
+    color:#00ff78;
+    font-size:9px;
+}
+
+.welcome,
+.box{
+    background:rgba(3,10,7,.8);
+    border:1px solid rgba(0,255,120,.15);
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:20px;
+}
+
+.welcome h2,
+.box h2{
+    color:#fff;
+    margin-bottom:9px;
+}
+
+.welcome p,
+.box>p{
+    color:#617a6b;
+    font-size:11px;
+    line-height:1.7;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    padding:20px;
+    background:#030a07;
+    border:1px solid rgba(0,255,120,.14);
+    border-radius:12px;
+}
+
+.card small{
+    color:#526c5d;
+}
+
+.card strong{
+    display:block;
+    color:#fff;
+    font-size:25px;
+    margin:10px 0;
+}
+
+.card span{
+    color:#00ff78;
+    font-size:9px;
+}
+
+.actions{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.action{
+    padding:22px;
+    min-height:100px;
+    text-align:left;
+    background:#030a07;
+    border:1px solid rgba(0,255,120,.14);
+    color:#fff;
+}
+
+.action:hover{
+    border-color:#00ff78;
+}
+
+.action strong{
+    display:block;
+    color:#00ff78;
+    margin-bottom:8px;
+}
+
+.action span{
+    color:#536c5e;
+    font-size:9px;
+}
+
+.ficha-input{
+    margin-top:20px;
+}
+
+.enter-info{
+    color:#405849;
+    font-size:9px;
+    margin-top:8px;
+}
+
+.process-button{
+    width:100%;
+    height:46px;
+    margin-top:10px;
+    background:rgba(0,255,120,.04);
+    border:1px solid rgba(0,255,120,.3);
+    color:#00ff78;
+}
+
+.detected{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:25px;
+}
+
+.detected-field{
+    padding:15px;
+    background:#020705;
+    border:1px solid rgba(0,255,120,.12);
+    border-radius:8px;
+}
+
+.detected-field small{
+    display:block;
+    color:#526c5d;
+    margin-bottom:7px;
+}
+
+.detected-field strong{
+    color:#fff;
+    font-size:12px;
+    word-break:break-word;
+}
+
+.rifa-area{
+    margin-top:20px;
+}
+
+.ficha-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+.ficha-actions button{
+    flex:1;
+    height:50px;
+}
+
+.clear-button{
+    background:rgba(255,104,104,.04);
+    border:1px solid rgba(255,104,104,.3);
+    color:#ff6868;
+}
+
+.admin-list{
+    margin-top:20px;
+}
+
+.admin-item{
+    padding:18px;
+    margin-bottom:10px;
+    background:#020705;
+    border:1px solid rgba(0,255,120,.13);
+    border-radius:9px;
+}
+
+.admin-item strong{
+    color:#00ff78;
+}
+
+.admin-item p{
+    margin-top:6px;
+    color:#7a9484;
+    font-size:10px;
+}
+
+.admin-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+}
+
+.small-button{
+    padding:9px 13px;
+    border-radius:7px;
+    border:1px solid rgba(0,255,120,.25);
+    background:rgba(0,255,120,.05);
+    color:#00ff78;
+}
+
+.delete-button{
+    color:#ff6868;
+    border-color:rgba(255,104,104,.3);
+}
+
+.create-rifa{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:10px;
+    margin-top:20px;
+}
+
+.create-rifa button{
+    padding:0 20px;
+    border:1px solid #00ff78;
+    background:rgba(0,255,120,.08);
+    color:#00ff78;
+}
+
+.filter-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+}
+
+.filter-actions button{
+    flex:1;
+}
+
+.copy-button{
+    margin-top:12px;
+    width:100%;
+    min-height:42px;
+    border:1px solid rgba(0,255,120,.25);
+    background:rgba(0,255,120,.05);
+    color:#00ff78;
+}
+
+.delete-ficha-button{
+    margin-top:10px;
+    width:100%;
+    min-height:42px;
+    border:1px solid rgba(255,104,104,.3);
+    background:rgba(255,104,104,.04);
+    color:#ff6868;
+}
+
+.ficha-display{
+    margin-top:15px;
+    padding:18px;
+    background:#020705;
+    border:1px solid rgba(0,255,120,.12);
+    border-radius:9px;
+}
+
+.ficha-display-title{
+    color:#00ff78;
+    margin-bottom:12px;
+}
+
+.ficha-row{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    padding:7px 0;
+    border-bottom:1px solid rgba(0,255,120,.06);
+    font-size:10px;
+}
+
+.ficha-row:last-child{
+    border-bottom:none;
+}
+
+.ficha-row span:first-child{
+    color:#526c5d;
+}
+
+.ficha-row span:last-child{
+    color:#fff;
+    text-align:right;
+    word-break:break-word;
+}
+
+.range-info{
+    margin-top:10px;
+    color:#526c5d;
+    font-size:9px;
+}
+
+.user-form{
+    margin-top:20px;
+    padding:18px;
+    background:#020705;
+    border:1px solid rgba(0,255,120,.12);
+    border-radius:9px;
+}
+
+.user-form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.user-form-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+}
+
+.user-form-actions button{
+    flex:1;
+    min-height:45px;
+}
+
+.user-status{
+    margin-top:10px;
+    min-height:18px;
+    text-align:center;
+    font-size:10px;
+}
+
+.status-active{
+    color:#00ff78;
+}
+
+.status-inactive{
+    color:#ff6868;
+}
+
+@media(max-width:800px){
+
+    .login-container{
+        grid-template-columns:1fr;
+    }
+
+    .login-sidebar{
+        border-right:none;
+        border-bottom:1px solid rgba(0,255,120,.15);
+    }
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:600px){
+
+    #loginScreen{
+        padding:10px;
+    }
+
+    .login-container{
+        width:100%;
+    }
+
+    .login-sidebar{
+        padding:25px 20px;
+    }
+
+    .login-area{
+        padding:20px;
+    }
+
+    .login-card{
+        padding:25px 20px;
+    }
+
+    .sidebar{
+        position:relative;
+        width:100%;
+        min-height:auto;
+        border-right:none;
+        border-bottom:1px solid rgba(0,255,120,.15);
+    }
+
+    .logout{
+        position:static;
+        width:100%;
+        margin-top:10px;
+    }
+
+    .main{
+        width:100%;
+        margin-left:0;
+        padding:18px;
+    }
+
+    .topbar{
+        align-items:flex-start;
+        gap:10px;
+    }
+
+    .topbar h1{
+        font-size:17px;
+    }
+
+    .actions{
+        grid-template-columns:1fr;
+    }
+
+    .detected{
+        grid-template-columns:1fr;
+    }
+
+    .ficha-actions,
+    .filter-actions,
+    .user-form-actions{
+        flex-direction:column;
+    }
+
+    .create-rifa{
+        grid-template-columns:1fr;
+    }
+
+    .create-rifa button{
+        height:50px;
+    }
+
+    .user-form-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+    <!-- =========================
+     PARTE 2 — HTML DO LOGIN
+========================= -->
+
+<section id="loginScreen">
+
+    <div class="login-container">
+
+        <aside class="login-sidebar">
+
+            <div>
+
+                <div class="brand">
+
+                    <div class="logo">G</div>
+
+                    <div>
+                        <h1>FICHAS SYSTEM</h1>
+
+                        <span>
+                            CONTROLE • GESTÃO • EFICIÊNCIA
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="system-info">
+
+                    <div class="system-title">
+                        &gt; SISTEMA
+                    </div>
+
+                    <div class="system-line">
+                        <span>STATUS</span>
+                        <span class="online">● ONLINE</span>
+                    </div>
+
+                    <div class="system-line">
+                        <span>VERSÃO</span>
+                        <span>2.0.0</span>
+                    </div>
+
+                    <div class="system-line">
+                        <span>ACESSO</span>
+                        <span>RESTRITO</span>
+                    </div>
+
+                    <div class="system-line">
+                        <span>BANCO</span>
+                        <span class="online">● ONLINE</span>
+                    </div>
+
+                </div>
+
+                <div class="secure">
+
+                    <strong>⚡ ACESSO SEGURO</strong>
+                    <br>
+
+                    Seus dados são sincronizados
+                    com o banco de dados online.
+
+                </div>
+
+            </div>
+
+            <div class="footer">
+
+                © 2026 Fichas System • Criado por
+                <span>Galego</span>
+
+            </div>
+
+        </aside>
+
+
+        <main class="login-area">
+
+            <div class="login-card">
+
+                <div class="login-logo">
+                    G
+                </div>
+
+                <h2>LOGIN</h2>
+
+                <p class="subtitle">
+                    &gt; Insira suas credenciais para continuar
+                </p>
+
+
+                <form id="loginForm">
+
+                    <div class="field">
+
+                        <label>
+                            USUÁRIO
+                        </label>
+
+                        <input
+                            id="loginUsername"
+                            type="text"
+                            autocomplete="username"
+                            required
+                            placeholder="Digite seu usuário"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            SENHA
+                        </label>
+
+                        <input
+                            id="loginPassword"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            placeholder="Digite sua senha"
+                        >
+
+                    </div>
+
+
+                    <button
+                        class="login-button"
+                        type="submit"
+                    >
+                        ENTRAR →
+                    </button>
+
+
+                    <div
+                        id="loginStatus"
+                        class="status"
+                    ></div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     PAINEL DO USUÁRIO
+========================= -->
+
+<section id="userPanel" class="hidden">
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+                    G
+                </div>
+
+                <div>
+
+                    <strong>
+                        FICHAS SYSTEM
+                    </strong>
+
+                    <small>
+                        USUÁRIO
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="menu-title">
+                MENU
+            </div>
+
+
+            <button
+                class="menu-button active"
+                id="userHome"
+            >
+                🏠 Início
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="userNewFicha"
+            >
+                📋 Criar Ficha
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="userConsultar"
+            >
+                🔎 Consultar
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="userFichas"
+            >
+                📁 Fichas
+            </button>
+
+
+            <button
+                class="menu-button logout"
+                id="userLogout"
+            >
+                🚪 Sair
+            </button>
+
+        </aside>
+
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1>
+                        PAINEL DO USUÁRIO
+                    </h1>
+
+                    <p>
+                        &gt; Área de trabalho
+                    </p>
+
+                </div>
+
+
+                <div class="user-badge">
+
+                    ●
+                    <span id="usuarioLogadoBadge">
+                        USUÁRIO
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <section class="welcome">
+
+                <h2>
+                    Bem-vindo ao Fichas System
+                </h2>
+
+                <p>
+                    Crie, consulte e visualize as
+                    fichas disponíveis no sistema.
+                </p>
+
+            </section>
+
+
+            <section class="cards">
+
+                <div class="card">
+
+                    <small>
+                        TODAS AS FICHAS
+                    </small>
+
+                    <strong id="userTotal">
+                        0
+                    </strong>
+
+                    <span>
+                        ● SISTEMA ONLINE
+                    </span>
+
+                </div>
+
+
+                <div class="card">
+
+                    <small>
+                        STATUS
+                    </small>
+
+                    <strong>
+                        ONLINE
+                    </strong>
+
+                    <span>
+                        ● OPERACIONAL
+                    </span>
+
+                </div>
+
+
+                <div class="card">
+
+                    <small>
+                        ACESSO
+                    </small>
+
+                    <strong>
+                        USUÁRIO
+                    </strong>
+
+                    <span>
+                        ● AUTORIZADO
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <section class="actions">
+
+                <button
+                    class="action"
+                    id="actionNewFicha"
+                >
+
+                    <strong>
+                        📋 CRIAR NOVA FICHA
+                    </strong>
+
+                    <span>
+                        Envie uma informação por vez.
+                    </span>
+
+                </button>
+
+
+                <button
+                    class="action"
+                    id="actionConsultar"
+                >
+
+                    <strong>
+                        🔎 CONSULTAR FICHAS
+                    </strong>
+
+                    <span>
+                        Pesquisar e filtrar fichas.
+                    </span>
+
+                </button>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     PAINEL ADMIN
+========================= -->
+
+<section id="adminPanel" class="hidden">
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+                    G
+                </div>
+
+                <div>
+
+                    <strong>
+                        FICHAS SYSTEM
+                    </strong>
+
+                    <small>
+                        ADMINISTRADOR
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="menu-title">
+                ADMINISTRAÇÃO
+            </div>
+
+
+            <button
+                class="menu-button active"
+                id="adminInicio"
+            >
+                📊 Visão geral
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="adminFichas"
+            >
+                📋 Todas as fichas
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="adminUsuarios"
+            >
+                👥 Usuários
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="adminLogins"
+            >
+                🔐 Contas / Logins
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="adminRifas"
+            >
+                🎟️ Rifas
+            </button>
+
+
+            <button
+                class="menu-button logout"
+                id="adminLogout"
+            >
+                🚪 Sair
+            </button>
+
+        </aside>
+
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1>
+                        PAINEL ADMINISTRATIVO
+                    </h1>
+
+                    <p>
+                        &gt; Controle geral do sistema
+                    </p>
+
+                </div>
+
+
+                <div class="user-badge">
+                    ● ADMIN
+                </div>
+
+            </header>
+
+
+            <div id="adminContent">
+
+                <section class="welcome">
+
+                    <h2>
+                        Área administrativa
+                    </h2>
+
+                    <p>
+                        Aqui você controla fichas,
+                        usuários, contas e rifas.
+                    </p>
+
+                </section>
+
+
+                <section class="cards">
+
+                    <div class="card">
+
+                        <small>
+                            TODAS AS FICHAS
+                        </small>
+
+                        <strong id="adminTotalFichas">
+                            0
+                        </strong>
+
+                        <span>
+                            ● REGISTRADAS
+                        </span>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <small>
+                            USUÁRIOS
+                        </small>
+
+                        <strong id="adminTotalUsuarios">
+                            0
+                        </strong>
+
+                        <span>
+                            ● CADASTRADOS
+                        </span>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <small>
+                            RIFAS
+                        </small>
+
+                        <strong id="adminTotalRifas">
+                            0
+                        </strong>
+
+                        <span>
+                            ● DISPONÍVEIS
+                        </span>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</section>
+    <!-- =========================
+     CRIAR FICHA
+========================= -->
+
+<section id="newFicha" class="hidden">
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+                    G
+                </div>
+
+                <div>
+
+                    <strong>
+                        FICHAS SYSTEM
+                    </strong>
+
+                    <small>
+                        NOVA FICHA
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="menu-button"
+                id="fichaHome"
+            >
+                🏠 Início
+            </button>
+
+
+            <button
+                class="menu-button active"
+            >
+                📋 Criar Ficha
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="fichaConsultar"
+            >
+                🔎 Consultar
+            </button>
+
+
+            <button
+                class="menu-button logout"
+                id="fichaLogout"
+            >
+                🚪 Sair
+            </button>
+
+        </aside>
+
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1>
+                        CRIAR FICHA
+                    </h1>
+
+                    <p>
+                        &gt; Identificação automática
+                    </p>
+
+                </div>
+
+            </header>
+
+
+            <section class="box">
+
+                <h2>
+                    📥 INFORME OS DADOS
+                </h2>
+
+                <p>
+                    Digite uma informação por vez
+                    e toque em PROCESSAR.
+                </p>
+
+
+                <form id="entradaForm">
+
+                    <div class="ficha-input">
+
+                        <div class="field">
+
+                            <label>
+                                ENTRADA
+                            </label>
+
+                            <input
+                                id="entradaFicha"
+                                type="text"
+                                inputmode="text"
+                                autocomplete="off"
+                                enterkeyhint="next"
+                                placeholder="Digite uma informação..."
+                            >
+
+                            <div class="enter-info">
+
+                                1–3 números = quantidade
+                                • 4–8 números = bilhete
+
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="process-button"
+                        >
+                            PROCESSAR →
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <div class="detected">
+
+                    <div class="detected-field">
+
+                        <small>
+                            NOME
+                        </small>
+
+                        <strong id="campoNome">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detected-field">
+
+                        <small>
+                            CPF
+                        </small>
+
+                        <strong id="campoCpf">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detected-field">
+
+                        <small>
+                            TELEFONE
+                        </small>
+
+                        <strong id="campoTelefone">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detected-field">
+
+                        <small>
+                            BILHETE
+                        </small>
+
+                        <strong id="campoBilhete">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detected-field">
+
+                        <small>
+                            QUANTIDADE
+                        </small>
+
+                        <strong id="campoQuantidade">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detected-field">
+
+                        <small>
+                            VALOR
+                        </small>
+
+                        <strong id="campoValor">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detected-field">
+
+                        <small>
+                            DATA
+                        </small>
+
+                        <strong id="campoData">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="rifa-area">
+
+                    <div class="field">
+
+                        <label>
+                            RIFA
+                        </label>
+
+                        <select id="rifaSelect">
+
+                            <option value="">
+                                Selecione a rifa
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ficha-actions">
+
+                    <button
+                        type="button"
+                        class="primary-button"
+                        id="salvarFicha"
+                    >
+                        ✓ FINALIZAR FICHA
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="clear-button"
+                        id="limparFicha"
+                    >
+                        LIMPAR
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="fichaStatus"
+                    class="status"
+                ></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     CONSULTAR FICHAS
+========================= -->
+
+<section id="consultar" class="hidden">
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+                    G
+                </div>
+
+                <div>
+
+                    <strong>
+                        FICHAS SYSTEM
+                    </strong>
+
+                    <small>
+                        CONSULTA
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="menu-button"
+                id="consultaHome"
+            >
+                🏠 Início
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="consultaCriar"
+            >
+                📋 Criar Ficha
+            </button>
+
+
+            <button
+                class="menu-button active"
+            >
+                🔎 Consultar
+            </button>
+
+
+            <button
+                class="menu-button logout"
+                id="consultaLogout"
+            >
+                🚪 Sair
+            </button>
+
+        </aside>
+
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1>
+                        CONSULTAR FICHAS
+                    </h1>
+
+                    <p>
+                        &gt; Pesquisa e filtro de fichas
+                    </p>
+
+                </div>
+
+            </header>
+
+
+            <section class="box">
+
+                <h2>
+                    🔎 CONSULTA
+                </h2>
+
+                <p>
+                    Pesquise pelas informações da ficha
+                    ou informe um número inicial.
+                </p>
+
+
+                <div style="margin-top:20px">
+
+                    <label class="filter-label">
+                        PESQUISA
+                    </label>
+
+                    <input
+                        id="consultaInput"
+                        type="text"
+                        placeholder="Nome, CPF, bilhete, telefone ou rifa..."
+                    >
+
+                </div>
+
+
+                <div style="margin-top:18px">
+
+                    <label class="filter-label">
+                        A PARTIR DA FICHA Nº
+                    </label>
+
+                    <input
+                        id="fichaInicial"
+                        type="number"
+                        min="1"
+                        placeholder="Ex.: 40"
+                    >
+
+
+                    <div class="range-info">
+
+                        Exemplo: colocando 40,
+                        serão mostradas as fichas
+                        40, 41, 42... até a última.
+
+                    </div>
+
+                </div>
+
+
+                <div class="filter-actions">
+
+                    <button
+                        class="primary-button"
+                        id="consultarButton"
+                    >
+                        PESQUISAR
+                    </button>
+
+
+                    <button
+                        class="clear-button"
+                        id="limparConsulta"
+                    >
+                        LIMPAR FILTROS
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="consultaResultado"
+                    class="admin-list"
+                ></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     TODAS AS FICHAS
+========================= -->
+
+<section id="fichas" class="hidden">
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+                    G
+                </div>
+
+                <div>
+
+                    <strong>
+                        FICHAS SYSTEM
+                    </strong>
+
+                    <small>
+                        FICHAS
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="menu-button"
+                id="fichasHome"
+            >
+                🏠 Início
+            </button>
+
+
+            <button
+                class="menu-button"
+                id="fichasCriar"
+            >
+                📋 Criar Ficha
+            </button>
+
+
+            <button
+                class="menu-button active"
+            >
+                📁 Fichas
+            </button>
+
+
+            <button
+                class="menu-button logout"
+                id="fichasLogout"
+            >
+                🚪 Sair
+            </button>
+
+        </aside>
+
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1>
+                        TODAS AS FICHAS
+                    </h1>
+
+                    <p>
+                        &gt; Fichas cadastradas no sistema
+                    </p>
+
+                </div>
+
+            </header>
+
+
+            <section class="box">
+
+                <h2>
+                    📁 FICHAS
+                </h2>
+
+                <p>
+                    Todas as fichas cadastradas
+                    estão disponíveis nesta área.
+                </p>
+
+
+                <div
+                    id="listaFichas"
+                    class="admin-list"
+                ></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</section>
+    <script>
+
+/* =========================================
+   CONEXÃO COM SUPABASE
+========================================= */
+
+/*
+   IMPORTANTE:
+   Use somente a chave PUBLICÁVEL (publishable key)
+   no navegador.
+
+   NÃO coloque a chave secreta sb_secret_...
+   dentro deste arquivo.
+*/
+
+const SUPABASE_URL =
+    "https://xnrxgusayhqctojkoazk.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_gqZlwoZn4TE0WoFESn46Bw_db8Mflpj";
+
+
+/* =========================================
+   CRIAR CLIENTE SUPABASE
+========================================= */
+
+let supabaseClient = null;
+
+try {
+
+    if (
+        typeof window.supabase !== "undefined" &&
+        window.supabase.createClient
+    ) {
+
+        supabaseClient =
+            window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_KEY
+            );
+
+    }
+
+} catch (erro) {
+
+    console.error(
+        "Erro ao iniciar Supabase:",
+        erro
+    );
+
+}
+
+
+/* =========================================
+   VARIÁVEIS DO SISTEMA
+========================================= */
+
+let usuarioAtual = null;
+let tipoUsuario = null;
+
+let fichas = [];
+let rifas = [];
+let usuarios = [];
+
+let dadosFicha = {
+
+    nome: "",
+    cpf: "",
+    telefone: "",
+    bilhete: "",
+    quantidade: "",
+    valor: "",
+    data: ""
+
+};
+
+
+/* =========================================
+   VERIFICAR CONEXÃO
+========================================= */
+
+async function verificarSupabase(){
+
+    if(!supabaseClient){
+
+        console.error(
+            "Supabase não foi inicializado."
+        );
+
+        return false;
+
+    }
+
+    try {
+
+        const resultado =
+            await supabaseClient
+            .from("rifas")
+            .select("id")
+            .limit(1);
+
+
+        if(resultado.error){
+
+            console.error(
+                "Erro Supabase:",
+                resultado.error
+            );
+
+            return false;
+
+        }
+
+
+        console.log(
+            "✓ Supabase conectado."
+        );
+
+        return true;
+
+    } catch(erro){
+
+        console.error(
+            "Erro de conexão:",
+            erro
+        );
+
+        return false;
+
+    }
+
+}
+
+
+/* =========================================
+   CARREGAR DADOS DO BANCO
+========================================= */
+
+async function carregarDados(){
+
+    if(!supabaseClient){
+
+        console.error(
+            "Cliente Supabase indisponível."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const resultadoFichas =
+            await supabaseClient
+            .from("fichas")
+            .select("*")
+            .order("id", {
+                ascending:true
+            });
+
+
+        if(resultadoFichas.error){
+
+            console.error(
+                "Erro ao carregar fichas:",
+                resultadoFichas.error
+            );
+
+        }else{
+
+            fichas =
+                resultadoFichas.data || [];
+
+        }
+
+
+        const resultadoRifas =
+            await supabaseClient
+            .from("rifas")
+            .select("*")
+            .order("id", {
+                ascending:true
+            });
+
+
+        if(resultadoRifas.error){
+
+            console.error(
+                "Erro ao carregar rifas:",
+                resultadoRifas.error
+            );
+
+        }else{
+
+            rifas =
+                resultadoRifas.data || [];
+
+        }
+
+
+        const resultadoUsuarios =
+            await supabaseClient
+            .from("usuarios")
+            .select("*")
+            .order("id", {
+                ascending:true
+            });
+
+
+        if(resultadoUsuarios.error){
+
+            console.error(
+                "Erro ao carregar usuários:",
+                resultadoUsuarios.error
+            );
+
+        }else{
+
+            usuarios =
+                resultadoUsuarios.data || [];
+
+        }
+
+
+        atualizarUsuario();
+
+        atualizarAdmin();
+
+        atualizarListaFichas();
+
+        realizarConsulta();
+
+        carregarRifas();
+
+
+        console.log(
+            "✓ Dados carregados do banco."
+        );
+
+
+    } catch(erro){
+
+        console.error(
+            "Erro ao carregar dados:",
+            erro
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   RECARREGAR DADOS
+========================================= */
+
+async function atualizarDadosOnline(){
+
+    await carregarDados();
+
+}
+
+
+/* =========================================
+   FUNÇÃO DE SEGURANÇA
+========================================= */
+
+function escaparHTML(valor){
+
+    return String(valor ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* =========================================
+   MENSAGEM DE CONEXÃO
+========================================= */
+
+function mostrarStatusSistema(
+    mensagem,
+    sucesso = true
+){
+
+    console.log(
+        sucesso ? "✓ " : "⚠ ",
+        mensagem
+    );
+
+}
+
+
+/* =========================================
+   INICIALIZAÇÃO ONLINE
+========================================= */
+
+async function iniciarSistema(){
+
+    const conectado =
+        await verificarSupabase();
+
+
+    if(!conectado){
+
+        mostrarStatusSistema(
+            "Não foi possível conectar ao banco.",
+            false
+        );
+
+        return;
+
+    }
+
+
+    await carregarDados();
+
+
+    mostrarStatusSistema(
+        "Sistema conectado ao banco online."
+    );
+
+}
+
+
+iniciarSistema();
