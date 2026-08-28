@@ -2334,14 +2334,45 @@ document
 
         salvarDados();
 
+status.className =
+    "status success";
 
-        status.className =
-            "status success";
+status.textContent =
+    "✓ Ficha criada com sucesso.";
 
-        status.textContent =
-            "✓ Ficha criada com sucesso.";
+atualizarUsuario();
 
-        atualizarUsuario();
+/* =========================
+   PREPARAR NOVA FICHA
+========================= */
+
+dadosFicha = {
+    nome:"",
+    cpf:"",
+    telefone:"",
+    bilhete:"",
+    quantidade:"",
+    valor:"",
+    data:""
+};
+
+document
+.getElementById("entradaFicha")
+.value = "";
+
+document
+.getElementById("rifaSelect")
+.value = "";
+
+atualizarCampos();
+
+setTimeout(function(){
+
+    document
+    .getElementById("entradaFicha")
+    .focus();
+
+},100);
 
         /*
            ATUALIZA TODAS AS ÁREAS
