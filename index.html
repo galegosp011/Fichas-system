@@ -1310,7 +1310,7 @@ Pesquise pelas informações da ficha ou informe um número inicial.
 
 <div style="margin-top:20px">
 
-<label class="filter-label">
+<label>
 PESQUISA
 </label>
 
@@ -1324,7 +1324,7 @@ placeholder="Nome, CPF, bilhete, telefone ou rifa..."
 
 <div style="margin-top:18px">
 
-<label class="filter-label">
+<label>
 A PARTIR DA FICHA Nº
 </label>
 
@@ -1460,6 +1460,94 @@ const supabaseClient =
         SUPABASE_URL,
         SUPABASE_KEY
     );
+
+
+/* =====================================================
+   SESSÃO
+===================================================== */
+
+const SESSION_KEY =
+    "fichasSystemSessao";
+
+
+function salvarSessao(){
+
+    if(!usuarioAtual || !tipoUsuario){
+        return;
+    }
+
+    localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+            usuario:usuarioAtual,
+            tipo:tipoUsuario
+        })
+    );
+
+}
+
+
+function carregarSessao(){
+
+    const sessaoSalva =
+        localStorage.getItem(SESSION_KEY);
+
+    if(!sessaoSalva){
+        return false;
+    }
+
+    try{
+
+        const sessao =
+            JSON.parse(sessaoSalva);
+
+        if(
+            !sessao ||
+            !sessao.usuario ||
+            !sessao.tipo
+        ){
+
+            localStorage.removeItem(
+                SESSION_KEY
+            );
+
+            return false;
+
+        }
+
+        usuarioAtual =
+            sessao.usuario;
+
+        tipoUsuario =
+            sessao.tipo;
+
+        return true;
+
+    }catch(error){
+
+        console.error(
+            "Erro ao carregar sessão:",
+            error
+        );
+
+        localStorage.removeItem(
+            SESSION_KEY
+        );
+
+        return false;
+
+    }
+
+}
+
+
+function apagarSessao(){
+
+    localStorage.removeItem(
+        SESSION_KEY
+    );
+
+}
 
 
 /* =====================================================
@@ -1614,6 +1702,7 @@ const telas = [
     "fichas"
 ];
 
+
 function mostrarTela(id){
 
     telas.forEach(function(nome){
@@ -1676,11 +1765,13 @@ document
 
         if(
             usuario === "admin" &&
-            senha === "G260705sp"
+            senha === "123456"
         ){
 
             usuarioAtual = "admin";
             tipoUsuario = "admin";
+
+            salvarSessao();
 
             status.className =
                 "status success";
@@ -1762,6 +1853,8 @@ document
         tipoUsuario =
             "usuario";
 
+        salvarSessao();
+
 
         status.className =
             "status success";
@@ -1790,6 +1883,8 @@ document
 ===================================================== */
 
 function sair(){
+
+    apagarSessao();
 
     usuarioAtual = null;
     tipoUsuario = null;
@@ -1846,6 +1941,7 @@ function abrirHome(){
 
 }
 
+
 function abrirCriar(){
 
     carregarRifas();
@@ -1862,6 +1958,7 @@ function abrirCriar(){
 
 }
 
+
 function abrirConsulta(){
 
     mostrarTela("consultar");
@@ -1869,6 +1966,7 @@ function abrirConsulta(){
     realizarConsulta();
 
 }
+
 
 function abrirFichas(){
 
@@ -1926,6 +2024,7 @@ function somenteNumeros(valor){
         .replace(/\D/g,"");
 
 }
+
 
 function limparEspacos(valor){
 
@@ -4205,70 +4304,115 @@ async function excluirRifa(index){
    INICIALIZAÇÃO
 ===================================================== */
 
-async function verificarSessao(){
-
-    const { data, error } =
-        await supabaseClient.auth.getSession();
-
-    if(error){
-
-        console.error(error);
-
-        mostrarTela("loginScreen");
-
-        return;
-    }
-
-    const session = data.session;
-
-    // NÃO ESTÁ LOGADO
-    if(!session){
-
-        mostrarTela("loginScreen");
-
-        return;
-    }
-
-    // ESTÁ LOGADO
-    const email = session.user.email;
-
-    usuarioAtual = email;
-
-    // ADMIN
-    if(email === "galegosp011@gmail.com"){
-
-        tipoUsuario = "admin";
-
-        mostrarTela("adminPanel");
-
-        atualizarAdmin();
-
-    }
-
-    // USUÁRIO NORMAL
-    else{
-
-        tipoUsuario = "usuario";
-
-        mostrarTela("userPanel");
-
-        atualizarUsuario();
-
-    }
-
-}
-
 atualizarCampos();
-atualizarAdmin();
 
-verificarSessao();
 
 (async function(){
 
+    /*
+       Primeiro carregamos os dados do Supabase.
+    */
+
     await carregarDados();
 
-})();
 
+    /*
+       Depois verificamos se existe uma sessão
+       salva neste navegador.
+    */
+
+    const sessaoRecuperada =
+        carregarSessao();
+
+
+    if(sessaoRecuperada){
+
+        /*
+           Sessão de administrador
+        */
+
+        if(tipoUsuario === "admin"){
+
+            mostrarTela("adminPanel");
+
+            atualizarAdmin();
+
+            return;
+
+        }
+
+
+        /*
+           Sessão de usuário normal
+        */
+
+        if(tipoUsuario === "usuario"){
+
+            /*
+               Confirma que o usuário ainda existe
+               e continua ativo no banco.
+            */
+
+            const usuarioBanco =
+                usuarios.find(function(item){
+
+                    return (
+                        String(item.usuario || "")
+                        .toLowerCase() ===
+                        String(usuarioAtual || "")
+                        .toLowerCase()
+                    );
+
+                });
+
+
+            if(
+                usuarioBanco &&
+                usuarioBanco.ativo !== false
+            ){
+
+                /*
+                   Atualiza o nome/login caso
+                   alguma informação tenha mudado.
+                */
+
+                usuarioAtual =
+                    usuarioBanco.usuario;
+
+                salvarSessao();
+
+                mostrarTela("userPanel");
+
+                atualizarUsuario();
+
+                return;
+
+            }
+
+
+            /*
+               Se o usuário foi excluído ou desativado,
+               encerra a sessão.
+            */
+
+            apagarSessao();
+
+            usuarioAtual = null;
+            tipoUsuario = null;
+
+        }
+
+    }
+
+
+    /*
+       Se não existe sessão válida,
+       mostra normalmente o login.
+    */
+
+    mostrarTela("loginScreen");
+
+})();
 </script>
 
 </body>
