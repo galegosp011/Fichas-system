@@ -4205,9 +4205,63 @@ async function excluirRifa(index){
    INICIALIZAÇÃO
 ===================================================== */
 
-mostrarTela("loginScreen");
+async function verificarSessao(){
+
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if(error){
+
+        console.error(error);
+
+        mostrarTela("loginScreen");
+
+        return;
+    }
+
+    const session = data.session;
+
+    // NÃO ESTÁ LOGADO
+    if(!session){
+
+        mostrarTela("loginScreen");
+
+        return;
+    }
+
+    // ESTÁ LOGADO
+    const email = session.user.email;
+
+    usuarioAtual = email;
+
+    // ADMIN
+    if(email === "galegosp011@gmail.com"){
+
+        tipoUsuario = "admin";
+
+        mostrarTela("adminPanel");
+
+        atualizarAdmin();
+
+    }
+
+    // USUÁRIO NORMAL
+    else{
+
+        tipoUsuario = "usuario";
+
+        mostrarTela("userPanel");
+
+        atualizarUsuario();
+
+    }
+
+}
 
 atualizarCampos();
+atualizarAdmin();
+
+verificarSessao();
 
 (async function(){
 
